@@ -1,0 +1,50 @@
+# Monkey With a Hammer (working title)
+
+Reverse tower defense: one monkey with a hammer walks up the lane and smashes every defense. Shots that miss him hit the forest.
+Unity 6000.7.1f1, URP, Input System. Ships as a WebGL build on GitHub Pages: https://nfb1799.github.io/monkey-with-a-hammer/
+
+The full spec is `SPEC.md` on Nik's Desktop, outside this repo. Work one milestone at a time and stop at its gate.
+
+**Design rule:** where the player dodges must matter. If a feature doesn't make that choice more interesting, leave it out.
+
+## Look
+1. Chunky toy shapes with fat edges and plain flat colors, like a wooden playset.
+2. A warm, saturated forest against flat concrete-gray civilization.
+3. Hazard orange means "this can hurt you" and appears on nothing else.
+
+First draft; it gets locked in M2.
+
+| Use | Color |
+|---|---|
+| Forest floor | `#5E8C3A` |
+| Leaves, dark / light | `#3F9B45` / `#8CC63F` |
+| Bark | `#7A4A2B` |
+| Lane dirt | `#C99A5B` |
+| Monkey | `#9C5A2E` |
+| Background, highlights | `#FFE9C2` |
+| Concrete, light / dark | `#A9ADB0` / `#5F6569` |
+| Hazard (threats only) | `#FF6A13` with `#23211F` |
+
+## Layout
+- `Assets/Game/Scenes/Bootstrap.unity`: the persistent scene with the camera and the sun. Levels get one scene each.
+- `Assets/Game/Editor/WebBuild.cs`: the web build.
+- `Assets/Settings/`: the render pipeline. There is one quality level, "Game".
+
+## Architecture rules
+- Tuning numbers live in ScriptableObjects, never in MonoBehaviours.
+- The forest simulation is plain C# with a seeded random source, and has Edit Mode tests.
+- HUD, audio and effects listen to events and never change game state.
+- Keep web-only code isolated, so another platform stays possible.
+- One shadow-casting light. GPU instancing for trees.
+
+## Build and publish
+1. In the editor: Game > Build Web (quick). With the editor closed:
+   `Unity.exe -batchmode -nographics -quit -projectPath . -buildTarget WebGL -executeMethod MonkeyHammer.EditorTools.WebBuild.Quick -logFile Logs/web-build.log`
+2. `sh Tools/publish-web.sh` replaces the `gh-pages` branch with the new build. That branch keeps no history.
+
+- The release build is smaller but much slower to make. Use it for M5.
+- Pages can't send `Content-Encoding`, so Decompression Fallback stays on.
+- Build output stays out of `main`. `gh-pages` must not use Git LFS, because Pages doesn't serve LFS files.
+
+## Git
+Plain sentences, no AI attribution.
