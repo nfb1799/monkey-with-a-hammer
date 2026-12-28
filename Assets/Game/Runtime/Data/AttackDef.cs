@@ -23,7 +23,20 @@ namespace MonkeyHammer
         public float maxDistance = 22f;
         public float battedSpeed = 20f;
 
-        [Header("Blast (mortar)")]
+        [Header("Flame")]
+        [Tooltip("How long one sweep takes.")]
+        public float sweepTime = 2f;
+        [Tooltip("How far the flame turns during a sweep, in degrees.")]
+        public float sweepAngle = 110f;
+        [Tooltip("Full width of the flame, in degrees.")]
+        public float flameAngle = 34f;
+
+        [Header("Volley (HQ)")]
+        [Tooltip("Shells that land around the monkey, besides the one on him.")]
+        public int volleyRing = 6;
+        public float volleyRadius = 5.6f;
+
+        [Header("Blast (mortar), or reach (mech)")]
         public float blastRadius;
         [Tooltip("How long the marker shows before the shell lands.")]
         public float flightTime = 1.2f;

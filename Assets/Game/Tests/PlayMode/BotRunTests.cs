@@ -19,7 +19,7 @@ namespace MonkeyHammer.Tests
         }
 
         /// <summary>
-        /// Walks at the nearest tower, dodges and hits it. The careless one weaves without a thought for the trees.
+        /// Walks at the nearest generator, then the HQ, and hits whatever it meets on the way. The careless one weaves without a thought for the trees.
         /// The careful one is otherwise the same, but dodges to where a miss does the least harm.
         /// The gap in forest % between them shows how much the dodge direction matters.
         /// </summary>
@@ -40,10 +40,13 @@ namespace MonkeyHammer.Tests
 
             public PlayerInputs Read(Vector3 me)
             {
-                var target = level.Towers.Where(t => !t.Smashed).OrderBy(t => Flat.Distance(t.transform.position, me)).FirstOrDefault();
-                if (!target) return default;
+                float Far(Structure s) => Flat.Distance(s.transform.position, me);
+                var target = level.Structures.Where(s => !s.Smashed && Far(s) < 5f && !(s is Hq && level.Hq.Shielded)).OrderBy(Far).FirstOrDefault();
+                if (!target) target = level.Generators.Where(g => !g.Smashed).OrderBy(Far).FirstOrDefault();
+                if (!target) target = level.Hq;
                 var to = Flat.Direction(me, target.transform.position, Vector3.forward);
                 float distance = Flat.Distance(me, target.transform.position);
+                float reach = target is Hq ? 2.8f : 1.9f;
                 var side = Vector3.Cross(Vector3.up, to);
                 if (Time.time >= nextThink)
                 {
@@ -56,8 +59,8 @@ namespace MonkeyHammer.Tests
                     }
                     dodge = side * weave;
                 }
-                var inputs = new PlayerInputs { Aim = to, Move = distance > 1.9f ? (to + dodge * (distance > 3f ? 1.2f : 0f)).normalized : Vector3.zero };
-                if (distance < 2.6f && Time.time >= nextSwing) { inputs.SwingPressed = inputs.SwingHeld = true; nextSwing = Time.time + 0.4f; }
+                var inputs = new PlayerInputs { Aim = to, Move = distance > reach ? (to + dodge * (distance > 3f ? 1.2f : 0f)).normalized : Vector3.zero };
+                if (distance < reach + 0.7f && Time.time >= nextSwing) { inputs.SwingPressed = inputs.SwingHeld = true; nextSwing = Time.time + 0.4f; }
                 if (distance > 3.5f && distance < 10f && Time.time >= nextRoll) { inputs.RollPressed = true; nextRoll = Time.time + 1.1f; }
                 return inputs;
             }
@@ -66,10 +69,11 @@ namespace MonkeyHammer.Tests
             float Harm(Vector3 spot)
             {
                 float harm = 0f;
-                foreach (var tower in level.Towers)
+                foreach (var tower in level.Structures.OfType<Tower>())
                 {
                     float range = Flat.Distance(tower.transform.position, spot);
                     if (tower.Smashed || range > tower.Def.range) continue;
+                    if (tower is Flamethrower) continue;
                     if (tower is Mortar) { harm += 0.5f * level.Forest.CountBlast(spot, tower.Def.attack.blastRadius); continue; }
                     var line = Flat.Direction(tower.transform.position, spot, Vector3.forward);
                     var from = tower.transform.position + Vector3.up;
@@ -83,7 +87,7 @@ namespace MonkeyHammer.Tests
 
         const int BotHealth = 60;
 
-        [UnityTest, Timeout(70000)]
+        [UnityTest, Timeout(90000)]
         public IEnumerator BotPlaysTheLevelAndRestarts()
         {
             Time.captureFramerate = 60;
@@ -95,7 +99,7 @@ namespace MonkeyHammer.Tests
                 while (!Level.Current || !Level.Current.Running) yield return null;
                 var log = new StringBuilder();
                 LevelResult? result = null;
-                int runsWithSmash = 0, runsWithTreeLoss = 0;
+                int runsWon = 0, runsWithTreeLoss = 0;
                 GameEvents.LevelEnded += r => result = r;
 
                 for (int run = 1; run <= 6; run++)
@@ -103,23 +107,24 @@ namespace MonkeyHammer.Tests
                     var level = Level.Current;
                     Assert.AreEqual(100f, level.Forest.Percent, "every run starts with the whole forest");
                     Assert.AreEqual(level.Player.Def.health, level.Player.Health);
-                    Assert.AreEqual(level.Towers.Length, level.TowersLeft);
+                    Assert.IsTrue(level.Hq.Shielded);
+                    Assert.IsTrue(level.Structures.All(s => !s.Smashed));
                     result = null;
                     // Enough health to finish, so the forest numbers of different runs can be compared.
                     typeof(Player).GetProperty("Health").SetValue(level.Player, BotHealth);
                     level.Player.Controls = new Bot(level, run % 2 == 0, run / 2 * 0.7f);
                     if (run == 1) { yield return null; yield return null; Picture("start"); }
                     float start = Time.time;
-                    int hp = level.Player.Health, left = level.TowersLeft, shot = 0;
+                    int hp = level.Player.Health, left = Left(level), shot = 0;
                     while (result == null && Time.time - start < 200f)
                     {
                         yield return null;
                         if (run == 1 && shot < 6 && Time.time - start > 2.2f * (shot + 1)) Picture("run" + ++shot);
-                        if (level.Player.Health == hp && level.TowersLeft == left) continue;
-                        hp = level.Player.Health; left = level.TowersLeft;
+                        if (level.Player.Health == hp && Left(level) == left) continue;
+                        hp = level.Player.Health; left = Left(level);
                         log.Append($" {Time.time - start:0}s:hp{hp},t{left},f{level.Forest.Percent:0}");
                     }
-                    if (level.TowersLeft < level.Towers.Length) runsWithSmash++;
+                    if (result != null && result.Value.Won) runsWon++;
                     if (level.Forest.Percent < 100f) runsWithTreeLoss++;
                     Debug.Log($"BOT {(run % 2 == 0 ? "careful" : "careless")}: {(result == null ? "out of time" : result.Value.Won ? "won" : result.Value.Reason)} at {Time.time - start:0}s, forest {level.Forest.Percent:0.0}, damage taken {BotHealth - level.Player.Health}{log}");
                     log.Clear();
@@ -129,11 +134,13 @@ namespace MonkeyHammer.Tests
                     while (Level.Current == level || !Level.Current || !Level.Current.Running) yield return null;
                     Assert.Less(Time.realtimeSinceStartup - before, 2f, "restart has to stay under 2 seconds");
                 }
-                Assert.Greater(runsWithSmash, 0, "the hammer works");
+                Assert.Greater(runsWon, 0, "the HQ can be reached and smashed");
                 Assert.Greater(runsWithTreeLoss, 0, "misses hurt the forest");
             }
             finally { Time.captureFramerate = 0; }
         }
+
+        static int Left(Level level) => level.Structures.Count(s => !s.Smashed);
 
         static void Picture(string name)
         {

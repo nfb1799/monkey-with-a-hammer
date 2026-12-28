@@ -16,7 +16,7 @@ namespace MonkeyHammer
         ForestSim sim;
         readonly List<Motion> motions = new List<Motion>();
         readonly List<(int tree, Vector3 direction)> strikes = new List<(int, Vector3)>();
-        readonly List<int> regrown = new List<int>(), chain = new List<int>(), under = new List<int>();
+        readonly List<int> regrown = new List<int>(), chain = new List<int>(), ignited = new List<int>(), burned = new List<int>(), under = new List<int>();
         bool[] threatened;
 
         public float Percent => sim.Percent;
@@ -36,8 +36,73 @@ namespace MonkeyHammer
                 points.Add((positions[i].x, positions[i].z));
                 views[i].Bind(this, i);
             }
-            sim = new ForestSim(points, def.treeHealth, def.treeFallLength, def.treeFallWidth);
+            sim = new ForestSim(points, new ForestRules
+            {
+                TreeHealth = def.treeHealth, FallLength = def.treeFallLength, FallWidth = def.treeFallWidth, BurnTime = def.burnTime,
+                SpreadChance = def.fireSpreadChance, SpreadRadius = def.fireSpreadRadius, Seed = def.fireSeed
+            });
             threatened = new bool[views.Length];
+        }
+
+        public bool IsStanding(int i) => sim.IsStanding(i);
+        public Vector3 Position(int i) => positions[i];
+
+        /// <summary>The nearest standing tree, or -1.</summary>
+        public int Nearest(Vector3 from)
+        {
+            int best = -1;
+            float bestDistance = float.MaxValue;
+            for (int i = 0; i < positions.Length; i++)
+            {
+                float d = (positions[i] - from).sqrMagnitude;
+                if (d < bestDistance && sim.IsStanding(i)) { best = i; bestDistance = d; }
+            }
+            return best;
+        }
+
+        // A tree counts as inside from half a meter out, about the edge of its trunk.
+        bool InFan(int i, Vector3 from, Vector3 direction, float range, float halfAngle)
+        {
+            var offset = Flat.Of(positions[i] - from);
+            return offset.magnitude <= range + 0.5f && Vector3.Angle(direction, offset) <= halfAngle;
+        }
+
+        public void Ignite(Vector3 from, Vector3 direction, float range, float halfAngle)
+        {
+            for (int i = 0; i < positions.Length; i++)
+                if (InFan(i, from, direction, range, halfAngle) && sim.Ignite(i)) views[i].Show(sim.State(i), false);
+        }
+
+        public void ThreatenFire(Vector3 from, Vector3 direction, float range, float halfAngle)
+        {
+            for (int i = 0; i < positions.Length; i++)
+                if (sim.IsStanding(i) && InFan(i, from, direction, range, halfAngle)) threatened[i] = true;
+        }
+
+        public void Extinguish(Vector3 from, Vector3 direction, float range, float halfAngle)
+        {
+            for (int i = 0; i < positions.Length; i++)
+            {
+                if (!InFan(i, from, direction, range, halfAngle) || !sim.Extinguish(i)) continue;
+                views[i].Show(sim.State(i), false);
+                StartMotion(i, false, Vector3.forward);
+            }
+        }
+
+        void Burn(float dt)
+        {
+            ignited.Clear();
+            burned.Clear();
+            sim.Tick(dt, ignited, burned);
+            foreach (int i in ignited) views[i].Show(sim.State(i), false);
+            foreach (int i in burned)
+            {
+                views[i].Show(sim.State(i), false);
+                views[i].Fall(Vector3.forward, 1f);
+                GameEvents.RaiseTreeLost(positions[i]);
+            }
+            if (burned.Count > 0) GameEvents.RaiseForestChanged(sim.Percent);
+            for (int i = 0; i < views.Length; i++) if (sim.State(i) == TreeState.Burning) views[i].Flicker(Time.time + i);
         }
 
         public void Damage(int i, in Hit hit)
@@ -72,6 +137,7 @@ namespace MonkeyHammer
 
         void Update()
         {
+            if (!Finished) Burn(Time.deltaTime);
             for (int i = motions.Count - 1; i >= 0; i--)
             {
                 var m = motions[i];

@@ -11,6 +11,13 @@ namespace MonkeyHammer
         [Tooltip("The run is lost when the forest drops below this.")]
         public float loseBelowPercent = 50f;
 
+        [Header("Fire")]
+        public float burnTime = 5f;
+        [Tooltip("Chance per second for a burning tree to ignite each tree nearby.")]
+        [Range(0, 1)] public float fireSpreadChance = 0.15f;
+        public float fireSpreadRadius = 2.5f;
+        public int fireSeed = 1;
+
         [Header("Dominoes")]
         [Tooltip("A falling tree takes down trees up to this far away...")]
         public float treeFallLength = 3f;

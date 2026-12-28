@@ -12,6 +12,7 @@ namespace MonkeyHammer
 
         [SerializeField] PlayerDef def;
         [SerializeField] Transform facing, body, hammer;
+        [SerializeField] Transform leftLeg, rightLeg;
         [SerializeField] GameObject slamRing, coverRing;
 
         readonly HashSet<Collider> struck = new HashSet<Collider>();
@@ -21,7 +22,7 @@ namespace MonkeyHammer
         Level level;
         Action action;
         Vector3 rollDirection;
-        float actionTime, rollReadyIn, rollBuffer, swingBuffer, charge, invulnerable;
+        float actionTime, rollReadyIn, rollBuffer, swingBuffer, charge, invulnerable, walked, stride;
 
         /// <summary>Where the inputs come from. Tests put a bot here.</summary>
         public IPlayerControls Controls { get; set; }
@@ -145,6 +146,7 @@ namespace MonkeyHammer
         {
             var me = transform.position;
             level.Projectiles.Bat(me, Aim, def.batRadius, def.swingArc * 0.5f);
+            level.Forest.Extinguish(me, Aim, def.swingRadius, def.swingArc * 0.5f);
             int n = Physics.OverlapSphereNonAlloc(me + Vector3.up, def.swingRadius, found, Layers.TowerMask);
             for (int i = 0; i < n; i++)
             {
@@ -177,6 +179,8 @@ namespace MonkeyHammer
                 velocity = input * (def.moveSpeed * scale);
             }
             controller.Move(velocity * dt);
+            walked += velocity.magnitude * dt;
+            stride = Mathf.MoveTowards(stride, action == Action.Roll ? 0f : Mathf.Clamp01(velocity.magnitude / def.moveSpeed), dt * 8f);
             var p = level.ClampToBounds(transform.position);
             p.y = 0f;
             if (p == transform.position) return;
@@ -188,7 +192,11 @@ namespace MonkeyHammer
         {
             facing.rotation = Quaternion.LookRotation(Aim);
             body.gameObject.SetActive(invulnerable <= 0f || Mathf.Repeat(invulnerable, 0.16f) > 0.06f);
-            body.localRotation = Quaternion.identity;
+            // A stiff wooden waddle.
+            float step = Mathf.Sin(walked * 3.2f) * stride;
+            leftLeg.localRotation = Quaternion.Euler(step * 40f, 0, 0);
+            rightLeg.localRotation = Quaternion.Euler(-step * 40f, 0, 0);
+            body.localRotation = Quaternion.Euler(0, 0, step * 7f);
             if (IsRolling)
             {
                 var axis = facing.InverseTransformDirection(Vector3.Cross(Vector3.up, rollDirection));
@@ -196,13 +204,13 @@ namespace MonkeyHammer
             }
 
             // Yaw swings the hammer round the monkey; pitch lifts it overhead (negative) or drops it to the ground.
-            float yaw = 70f, pitch = 0f;
+            float yaw = 75f, pitch = -28f;
             float lift = Mathf.Clamp01((charge - def.swingTime) / Mathf.Max(0.01f, def.slamCharge - def.swingTime));
             if (action == Action.Swing)
-                yaw = Mathf.Lerp(def.swingArc * 0.5f, -def.swingArc * 0.5f, Mathf.Clamp01(actionTime / def.swingHits.y));
+                { yaw = Mathf.Lerp(def.swingArc * 0.5f, -def.swingArc * 0.5f, Mathf.Clamp01(actionTime / def.swingHits.y)); pitch = 0f; }
             else if (action == Action.SlamDrop) { yaw = 0f; pitch = Mathf.Lerp(-110f, 20f, actionTime / def.slamDrop); }
             else if (action == Action.SlamRecover) { yaw = 0f; pitch = 20f; }
-            else if (lift > 0f) { yaw = Mathf.Lerp(70f, 0f, lift); pitch = -110f * lift; }
+            else if (lift > 0f) { yaw = Mathf.Lerp(75f, 0f, lift); pitch = Mathf.Lerp(-28f, -110f, lift); }
             hammer.localRotation = Quaternion.Euler(pitch, yaw, 0f);
             slamRing.SetActive(Charged && action != Action.SlamRecover);
         }

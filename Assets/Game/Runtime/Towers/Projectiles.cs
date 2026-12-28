@@ -33,14 +33,14 @@ namespace MonkeyHammer
         ObjectPool<T> PoolOf<T>(T prefab) where T : Component => new ObjectPool<T>(
             () => Instantiate(prefab, transform), o => o.gameObject.SetActive(true), o => o.gameObject.SetActive(false));
 
-        public void FireNail(Tower shooter, AttackDef attack, Vector3 from, Vector3 direction)
+        public void FireNail(Structure shooter, AttackDef attack, Vector3 from, Vector3 direction)
         {
             var nail = nails.Get();
             nail.Launch(this, shooter, attack, from, direction);
             live.Add(nail);
         }
 
-        public void FireShell(Tower shooter, AttackDef attack, Vector3 from, Vector3 target)
+        public void FireShell(Structure shooter, AttackDef attack, Vector3 from, Vector3 target)
         {
             var shell = shells.Get();
             shell.Launch(this, shooter, attack, from, target);
@@ -79,7 +79,7 @@ namespace MonkeyHammer
         }
 
         /// <summary>Hurts trees always, the monkey unless he batted it, and towers only if he did.</summary>
-        public void Blast(Tower shooter, AttackDef attack, Vector3 center, bool batted)
+        public void Blast(Structure shooter, AttackDef attack, Vector3 center, bool batted)
         {
             int n = Physics.OverlapSphereNonAlloc(center, attack.blastRadius, found, Layers.TreeMask | (batted ? Layers.TowerMask : 0));
             for (int i = 0; i < n; i++)

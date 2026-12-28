@@ -35,7 +35,7 @@ namespace MonkeyHammer
             aimLine.enabled = true;
         }
 
-        protected override void StopAttack() => aimLine.enabled = false;
+        protected override void Stop() => aimLine.enabled = false;
 
         Vector3 AimDirection => Flat.Direction(transform.position, lastSeen, head.forward);
 

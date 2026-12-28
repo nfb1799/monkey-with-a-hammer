@@ -13,5 +13,10 @@ namespace MonkeyHammer
         [Tooltip("Stumps this close grow back when the tower is smashed.")]
         public float regrowRadius = 6f;
         public AttackDef attack;
+
+        [Header("Mech and drone")]
+        public float moveSpeed = 2.5f;
+        [Tooltip("Mech: seconds between felled trees. Drone: seconds to rebuild a tower.")]
+        public float workTime = 4f;
     }
 }

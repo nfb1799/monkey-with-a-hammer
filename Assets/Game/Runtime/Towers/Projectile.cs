@@ -6,11 +6,11 @@ namespace MonkeyHammer
     {
         protected Projectiles Pool { get; private set; }
         protected AttackDef Attack { get; private set; }
-        protected Tower Shooter { get; private set; }
+        protected Structure Shooter { get; private set; }
         protected Level Level => Pool.Level;
         public bool Batted { get; protected set; }
 
-        protected void Prepare(Projectiles pool, Tower shooter, AttackDef attack)
+        protected void Prepare(Projectiles pool, Structure shooter, AttackDef attack)
         {
             Pool = pool; Shooter = shooter; Attack = attack; Batted = false;
         }

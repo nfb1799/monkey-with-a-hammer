@@ -11,7 +11,7 @@ namespace MonkeyHammer.Tests
         {
             var positions = new List<(float, float)>();
             for (int i = 0; i < count; i++) positions.Add((i * 2f, 0f));
-            return new ForestSim(positions, health, 3f, 0.8f);
+            return new ForestSim(positions, new ForestRules { TreeHealth = health, FallLength = 3f, FallWidth = 0.8f });
         }
 
         static List<int> Regrow(ForestSim sim, int tower, float x, float radius)

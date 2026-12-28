@@ -19,8 +19,10 @@ namespace MonkeyHammer
         public Player Player => player;
         public ForestSystem Forest => forest;
         public Projectiles Projectiles => projectiles;
-        public Tower[] Towers { get; private set; }
-        public int TowersLeft { get; private set; }
+        /// <summary>Everything that can be smashed. A structure's index is its id for the forest.</summary>
+        public Structure[] Structures { get; private set; }
+        public Generator[] Generators { get; private set; }
+        public Hq Hq { get; private set; }
         public bool Running { get; private set; }
         /// <summary>True while trees hide the monkey from every turret that could otherwise shoot him.</summary>
         public bool PlayerHidden { get; private set; }
@@ -34,9 +36,11 @@ namespace MonkeyHammer
             forest.Begin(def);
             projectiles.Begin(this);
             player.Begin(this);
-            Towers = GetComponentsInChildren<Tower>();
-            TowersLeft = Towers.Length;
-            foreach (var tower in Towers) tower.Begin(this);
+            Structures = GetComponentsInChildren<Structure>();
+            Generators = GetComponentsInChildren<Generator>();
+            Hq = GetComponentInChildren<Hq>();
+            Hq.Link(Generators.Length);
+            foreach (var structure in Structures) structure.Begin(this);
         }
 
         void Start()
@@ -47,20 +51,40 @@ namespace MonkeyHammer
 
         void OnDestroy() { if (Current == this) Current = null; }
 
-        public void TowerSmashed(Tower tower)
+        public void StructureSmashed(Structure structure)
         {
-            TowersLeft--;
-            forest.RegrowAround(System.Array.IndexOf(Towers, tower), tower.transform.position, tower.Def.regrowRadius);
-            GameEvents.RaiseTowerDestroyed(tower);
-            if (TowersLeft == 0) End(true, null);
+            forest.RegrowAround(System.Array.IndexOf(Structures, structure), structure.transform.position, structure.Def.regrowRadius);
+            if (structure is Generator generator) Hq.GeneratorSmashed(System.Array.IndexOf(Generators, generator));
+            GameEvents.RaiseTowerDestroyed(structure);
+            if (structure == Hq) End(true, null);
+        }
+
+        public void StructureRestored(Structure structure) => GameEvents.RaiseTowerRestored(structure);
+
+        /// <summary>The nearest smashed tower that no other drone is on, or null.</summary>
+        public Structure ClaimRepair(RepairDrone drone)
+        {
+            Structure best = null;
+            float bestDistance = float.MaxValue;
+            foreach (var s in Structures)
+            {
+                if (!s.Smashed || !s.Repairable) continue;
+                bool taken = false;
+                foreach (var other in Structures) taken |= other is RepairDrone d && d != drone && d.Job == s;
+                float distance = Flat.Distance(s.transform.position, drone.transform.position);
+                if (taken || distance >= bestDistance) continue;
+                best = s;
+                bestDistance = distance;
+            }
+            return best;
         }
 
         void Update()
         {
             bool inReach = false, seen = false;
-            foreach (var tower in Towers)
+            foreach (var structure in Structures)
             {
-                if (tower.Smashed || !tower.NeedsSight || !tower.InRange) continue;
+                if (!(structure is Tower tower) || tower.Smashed || !tower.NeedsSight || !tower.InRange) continue;
                 inReach = true;
                 if (tower.Sees) { seen = true; break; }
             }

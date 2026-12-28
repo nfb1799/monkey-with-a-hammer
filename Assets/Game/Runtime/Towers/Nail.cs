@@ -11,7 +11,7 @@ namespace MonkeyHammer
 
         public override bool CanBat => !Batted;
 
-        public void Launch(Projectiles pool, Tower shooter, AttackDef attack, Vector3 from, Vector3 dir)
+        public void Launch(Projectiles pool, Structure shooter, AttackDef attack, Vector3 from, Vector3 dir)
         {
             Prepare(pool, shooter, attack);
             travelled = 0f;

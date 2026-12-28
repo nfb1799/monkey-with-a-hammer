@@ -56,13 +56,13 @@ namespace MonkeyHammer
             SetTowers(level);
         }
 
-        void OnTower(Tower tower)
+        void OnTower(Structure structure)
         {
             hint.style.display = DisplayStyle.None;
             SetTowers(Level.Current);
         }
 
-        void SetTowers(Level level) => towers.text = $"Defenses left: {level.TowersLeft}";
+        void SetTowers(Level level) => towers.text = level.Hq.Shielded ? $"HQ shielded\nGenerators left: {level.Hq.GeneratorsLeft}" : "HQ shield is down";
 
         void SetForest(float percent)
         {

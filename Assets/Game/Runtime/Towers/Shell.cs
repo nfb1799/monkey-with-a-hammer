@@ -14,7 +14,7 @@ namespace MonkeyHammer
 
         public override bool CanBat => !Batted && time > Attack.flightTime * 0.5f && transform.position.y < BatHeight;
 
-        public void Launch(Projectiles pool, Tower shooter, AttackDef attack, Vector3 start, Vector3 at)
+        public void Launch(Projectiles pool, Structure shooter, AttackDef attack, Vector3 start, Vector3 at)
         {
             Prepare(pool, shooter, attack);
             from = start; target = at;

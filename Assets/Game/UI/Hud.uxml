@@ -27,6 +27,6 @@
             <ui:Label name="title" class="big" />
             <ui:Label name="details" class="caption center" />
         </ui:VisualElement>
-        <ui:Label name="hint" class="caption hint" text="Turrets can't see you through trees&#10;WASD: move  |  Space: roll  |  Click: swing  |  Hold and release click: slam  |  R: restart" />
+        <ui:Label name="hint" class="caption hint" text="Smash the generators, then the HQ&#10;Turrets can't see you through trees  |  Hit burning trees to put them out&#10;WASD: move  |  Space: roll  |  Click: swing  |  Hold and release click: slam  |  R: restart" />
     </ui:VisualElement>
 </ui:UXML>

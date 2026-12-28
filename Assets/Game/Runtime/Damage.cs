@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace MonkeyHammer
 {
-    public enum HitType { Nail, Blast, Swing, Slam, FallingTree }
+    public enum HitType { Nail, Blast, Swing, Slam, FallingTree, Fire, Saw }
 
     public readonly struct Hit
     {
