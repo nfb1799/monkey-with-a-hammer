@@ -1,10 +1,11 @@
 .screen { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .top { flex-direction: row; justify-content: space-between; padding: 24px 32px; }
-.side { width: 380px; }
+.side { width: 380px; align-items: flex-start; }
 .right { align-items: flex-end; }
 .middle { align-items: center; }
+.card { background-color: rgba(255, 233, 194, 0.88); padding: 12px 22px; border-radius: 14px; }
 .row { flex-direction: row; }
-.caption { font-size: 26px; color: #23211F; -unity-font-style: bold; }
+.caption { font-size: 28px; color: #23211F; -unity-font-style: bold; }
 .center { -unity-text-align: middle-center; }
 .big { font-size: 76px; color: #23211F; -unity-font-style: bold; margin: -8px 0; }
 .heart { width: 40px; height: 40px; margin: 6px 8px 0 0; border-radius: 20px; background-color: #9C5A2E; border-width: 4px; border-color: #23211F; }
