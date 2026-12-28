@@ -31,6 +31,10 @@ namespace MonkeyHammer.EditorTools
             var scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
             if (scenes.Length == 0) throw new BuildFailedException("No scenes in the build list.");
 
+            // New names for new content, so browsers never mix files from two builds.
+            PlayerSettings.WebGL.nameFilesAsHashes = true;
+            if (Directory.Exists(Output + "/Build")) Directory.Delete(Output + "/Build", true);
+
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = scenes,

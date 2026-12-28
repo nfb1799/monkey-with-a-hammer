@@ -1,0 +1,16 @@
+.screen { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.top { flex-direction: row; justify-content: space-between; padding: 24px 32px; }
+.side { width: 380px; }
+.right { align-items: flex-end; }
+.middle { align-items: center; }
+.row { flex-direction: row; }
+.caption { font-size: 26px; color: #23211F; -unity-font-style: bold; }
+.center { -unity-text-align: middle-center; }
+.big { font-size: 76px; color: #23211F; -unity-font-style: bold; margin: -8px 0; }
+.heart { width: 40px; height: 40px; margin: 6px 8px 0 0; border-radius: 20px; background-color: #9C5A2E; border-width: 4px; border-color: #23211F; }
+.lost { background-color: rgba(0, 0, 0, 0); }
+.bar { width: 420px; height: 22px; background-color: #7A4A2B; border-width: 3px; border-color: #23211F; margin-top: 4px; }
+.fill { height: 100%; width: 100%; background-color: #8CC63F; }
+.mark { position: absolute; top: -6px; bottom: -6px; width: 5px; background-color: #23211F; }
+.result { position: absolute; left: 25%; right: 25%; top: 34%; padding: 32px; align-items: center; background-color: #FFE9C2; border-width: 5px; border-color: #23211F; border-radius: 18px; display: none; }
+.hint { position: absolute; bottom: 24px; align-self: center; background-color: rgba(255, 233, 194, 0.85); padding: 8px 18px; border-radius: 10px; }

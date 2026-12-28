@@ -1,0 +1,28 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Hud.uss" />
+    <ui:VisualElement class="screen" picking-mode="Ignore">
+        <ui:VisualElement class="top" picking-mode="Ignore">
+            <ui:VisualElement class="side">
+                <ui:Label text="Monkey" class="caption" />
+                <ui:VisualElement name="hearts" class="row" />
+            </ui:VisualElement>
+            <ui:VisualElement class="middle">
+                <ui:Label text="Forest" class="caption" />
+                <ui:Label name="forest" text="100%" class="big" />
+                <ui:VisualElement class="bar">
+                    <ui:VisualElement name="forest-fill" class="fill" />
+                    <ui:VisualElement name="lose-mark" class="mark" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="side right">
+                <ui:Label name="towers" class="caption" />
+                <ui:Label name="best" class="caption" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="result" class="result">
+            <ui:Label name="title" class="big" />
+            <ui:Label name="details" class="caption center" />
+        </ui:VisualElement>
+        <ui:Label name="hint" class="caption hint" text="WASD move     Space roll     Click swing     Hold and release click to slam     R restart" />
+    </ui:VisualElement>
+</ui:UXML>

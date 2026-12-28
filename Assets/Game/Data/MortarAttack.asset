@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8ffd15fc4c0c23245826d9dd8d493ee3, type: 3}
+  m_Name: MortarAttack
+  m_EditorClassIdentifier: Game.Runtime::MonkeyHammer.AttackDef
+  causeText: Flattened by a mortar
+  playerDamage: 1
+  treeDamage: 99
+  battedTowerDamage: 3
+  windup: 0.5
+  shots: 1
+  shotInterval: 0.15
+  cooldown: 2.2
+  speed: 13
+  maxDistance: 14
+  battedSpeed: 16
+  blastRadius: 2.5
+  flightTime: 1.2
+  arcHeight: 7

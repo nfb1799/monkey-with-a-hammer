@@ -25,10 +25,19 @@ First draft; it gets locked in M2.
 | Concrete, light / dark | `#A9ADB0` / `#5F6569` |
 | Hazard (threats only) | `#FF6A13` with `#23211F` |
 
-## Layout
-- `Assets/Game/Scenes/Bootstrap.unity`: the persistent scene with the camera and the sun. Levels get one scene each.
-- `Assets/Game/Editor/WebBuild.cs`: the web build.
-- `Assets/Settings/`: the render pipeline. There is one quality level, "Game".
+## Layout (`Assets/Game`)
+- `Core/`: plain C# without UnityEngine. `ForestSim` holds the tree rules.
+- `Runtime/`: `Flow/` (Game, Level, Hud, camera, saves), `Player/`, `Towers/` (towers and projectiles), `Forest/`, `Data/` (ScriptableObject types), `GameEvents`, `Damage`.
+- `Data/`: the tuning assets. Change numbers here.
+- `Scenes/Bootstrap.unity`: the persistent scene with camera, sun, HUD and `Game`, which loads the level scene on top and reloads it on restart. Play always starts here.
+- `Scenes/Graybox.unity`: the M1 level. It is edited by hand; nothing regenerates it. The walkable areas are `Bounds` on the Level object.
+- `Tests/`: `EditMode` for the forest rules, `PlayMode` for bots that play the real level.
+- `Assets/WebGLTemplates/Game`: the web page. `Assets/Settings`: the render pipeline, with one quality level, "Game".
+
+## Tuning notes
+- The forest only matters if some dodge directions are clean and others costly. That is why nails fly just past their range and trees stand in groves with gaps.
+- The PlayMode test logs `BOT careless` and `BOT careful` runs. The careful bot only differs in dodging to where a miss does less harm. The gap in forest % is the measure of the design rule: in M1 they average about 83% and 90%, though single runs can overlap.
+- One nail fells one tree. At the spec's 1 damage, misses spread over many trees and none of them fell.
 
 ## Architecture rules
 - Tuning numbers live in ScriptableObjects, never in MonoBehaviours.
@@ -38,13 +47,15 @@ First draft; it gets locked in M2.
 - One shadow-casting light. GPU instancing for trees.
 
 ## Build and publish
-1. In the editor: Game > Build Web (quick). With the editor closed:
-   `Unity.exe -batchmode -nographics -quit -projectPath . -buildTarget WebGL -executeMethod MonkeyHammer.EditorTools.WebBuild.Quick -logFile Logs/web-build.log`
+1. In the editor: Game > Build Web (quick). With the editor closed: `sh Tools/unity.sh web`.
 2. `sh Tools/publish-web.sh` replaces the `gh-pages` branch with the new build. That branch keeps no history.
 
 - The release build is smaller but much slower to make. Use it for M5.
 - Pages can't send `Content-Encoding`, so Decompression Fallback stays on.
 - Build output stays out of `main`. `gh-pages` must not use Git LFS, because Pages doesn't serve LFS files.
+
+## Tests
+With the editor closed: `sh Tools/unity.sh test EditMode` and `sh Tools/unity.sh test PlayMode` (about 20 s each). Both can't run at once, because Unity locks the project.
 
 ## Git
 Plain sentences, no AI attribution.

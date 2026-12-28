@@ -1,6 +1,6 @@
 {
     "name": "Game.Editor",
     "rootNamespace": "MonkeyHammer.EditorTools",
-    "references": ["Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime"],
+    "references": ["Game.Runtime"],
     "includePlatforms": ["Editor"]
 }
