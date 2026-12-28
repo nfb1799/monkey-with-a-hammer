@@ -17,6 +17,8 @@ namespace MonkeyHammer.Core
 
         readonly Tree[] trees;
         readonly int maxHealth;
+        readonly float fallLength, fallWidth;
+        readonly List<int> under = new List<int>();
         readonly HashSet<int> usedTowers = new HashSet<int>();
 
         public int Count => trees.Length;
@@ -25,10 +27,12 @@ namespace MonkeyHammer.Core
         /// <summary>Standing trees as a share of the starting trees, 0 to 100.</summary>
         public float Percent => Count == 0 ? 100f : 100f * Standing / Count;
 
-        public ForestSim(IReadOnlyList<(float x, float z)> positions, int treeHealth)
+        public ForestSim(IReadOnlyList<(float x, float z)> positions, int treeHealth, float fallLength, float fallWidth)
         {
             if (treeHealth < 1) throw new ArgumentOutOfRangeException(nameof(treeHealth));
             maxHealth = treeHealth;
+            this.fallLength = fallLength;
+            this.fallWidth = fallWidth;
             trees = new Tree[positions.Count];
             for (int i = 0; i < trees.Length; i++)
                 trees[i] = new Tree { X = positions[i].x, Z = positions[i].z, Health = treeHealth, State = TreeState.Healthy };
@@ -49,6 +53,34 @@ namespace MonkeyHammer.Core
             tree.State = TreeState.Stump;
             Standing--;
             return true;
+        }
+
+        /// <summary>
+        /// Adds the standing trees that tree <paramref name="i"/> lands on when it falls this way. The direction has length 1.
+        /// </summary>
+        public void Under(int i, float dirX, float dirZ, List<int> hit)
+        {
+            for (int j = 0; j < trees.Length; j++)
+            {
+                if (j == i || !IsStanding(j)) continue;
+                float dx = trees[j].X - trees[i].X, dz = trees[j].Z - trees[i].Z;
+                float along = dx * dirX + dz * dirZ, across = Math.Abs(dx * dirZ - dz * dirX);
+                if (along > 0f && along <= fallLength && across <= fallWidth) hit.Add(j);
+            }
+        }
+
+        /// <summary>Everything that would come down if this tree fell this way, the tree itself included.</summary>
+        public void Chain(int i, float dirX, float dirZ, List<int> chain)
+        {
+            chain.Clear();
+            if (!IsStanding(i)) return;
+            chain.Add(i);
+            for (int next = 0; next < chain.Count; next++)
+            {
+                under.Clear();
+                Under(chain[next], dirX, dirZ, under);
+                foreach (int j in under) if (!chain.Contains(j)) chain.Add(j);
+            }
         }
 
         /// <summary>

@@ -12,7 +12,7 @@ namespace MonkeyHammer
 
         [SerializeField] PlayerDef def;
         [SerializeField] Transform facing, body, hammer;
-        [SerializeField] GameObject slamRing;
+        [SerializeField] GameObject slamRing, coverRing;
 
         readonly HashSet<Collider> struck = new HashSet<Collider>();
         readonly Collider[] found = new Collider[64];
@@ -39,6 +39,7 @@ namespace MonkeyHammer
             Controls ??= devices = new DeviceControls();
             slamRing.transform.localScale = new Vector3(def.slamRadius * 2f, 1f, def.slamRadius * 2f);
             slamRing.SetActive(false);
+            coverRing.SetActive(false);
         }
 
         void OnDestroy() => devices?.Dispose();
@@ -63,6 +64,7 @@ namespace MonkeyHammer
 
         void Update()
         {
+            coverRing.SetActive(level.PlayerHidden);
             if (!level.Running) { slamRing.SetActive(false); return; }
             float dt = Time.deltaTime;
             var inputs = Controls.Read(transform.position);

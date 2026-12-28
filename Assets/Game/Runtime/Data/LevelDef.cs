@@ -9,6 +9,12 @@ namespace MonkeyHammer
         public string id = "level";
         public int treeHealth = 2;
         [Tooltip("The run is lost when the forest drops below this.")]
-        public float loseBelowPercent = 30f;
+        public float loseBelowPercent = 50f;
+
+        [Header("Dominoes")]
+        [Tooltip("A falling tree takes down trees up to this far away...")]
+        public float treeFallLength = 3f;
+        [Tooltip("...and this far to either side of the line it falls along.")]
+        public float treeFallWidth = 0.8f;
     }
 }

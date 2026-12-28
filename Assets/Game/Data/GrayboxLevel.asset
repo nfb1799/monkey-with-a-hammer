@@ -12,6 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a523ef55b67b2164c827d7a13f75c6b5, type: 3}
   m_Name: GrayboxLevel
   m_EditorClassIdentifier: Game.Runtime::MonkeyHammer.LevelDef
-  id: graybox
+  id: graybox-2
   treeHealth: 2
-  loseBelowPercent: 30
+  loseBelowPercent: 50
+  treeFallLength: 4.5
+  treeFallWidth: 1.3

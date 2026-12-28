@@ -34,10 +34,14 @@ First draft; it gets locked in M2.
 - `Tests/`: `EditMode` for the forest rules, `PlayMode` for bots that play the real level.
 - `Assets/WebGLTemplates/Game`: the web page. `Assets/Settings`: the render pipeline, with one quality level, "Game".
 
-## Tuning notes
-- The forest only matters if some dodge directions are clean and others costly. That is why nails fly just past their range and trees stand in groves with gaps.
-- The PlayMode test logs `BOT careless` and `BOT careful` runs. The careful bot only differs in dodging to where a miss does less harm. The gap in forest % is the measure of the design rule: in M1 they average about 83% and 90%, though single runs can overlap.
-- One nail fells one tree. At the spec's 1 damage, misses spread over many trees and none of them fell.
+## Forest rules and tuning
+- **Cover:** turrets only aim at the monkey when no standing tree is in the way (or within 3.5 m). Mortars don't need to see him. So the woods hide him but cost trees, and the lane is the other way round. A light green ring means no turret can see him.
+- **Dominoes:** a felled tree falls the way it was hit and takes down the trees it lands on. Trees at stake turn yellow while a tower aims or a shell is in the air.
+- The run is lost below 50% forest.
+- One nail fells one tree. At the spec's 1 damage, misses spread over many trees and none fell.
+- Some dodge directions must be clean and others costly. That is why nails fly just past their range and trees stand in groves with gaps.
+- First M1 test (2026-12-28): failed all three gate questions. Lost trees only changed the final score, and going straight for each tower was the best route. Cover, dominoes and the 50% limit are the answer to that.
+- The PlayMode test logs `BOT careless` and `BOT careful` runs. They catch broken rules, but a gap between them does not mean a person will care: the failed version had one too.
 
 ## Architecture rules
 - Tuning numbers live in ScriptableObjects, never in MonoBehaviours.

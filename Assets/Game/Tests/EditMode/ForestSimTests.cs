@@ -11,7 +11,7 @@ namespace MonkeyHammer.Tests
         {
             var positions = new List<(float, float)>();
             for (int i = 0; i < count; i++) positions.Add((i * 2f, 0f));
-            return new ForestSim(positions, health);
+            return new ForestSim(positions, health, 3f, 0.8f);
         }
 
         static List<int> Regrow(ForestSim sim, int tower, float x, float radius)
@@ -61,6 +61,31 @@ namespace MonkeyHammer.Tests
             for (int i = 0; i < 6; i++) sim.Damage(i, 2);
             CollectionAssert.AreEqual(new[] { 0, 1, 2, 3 }, Regrow(sim, 1, 0, 6));
             Assert.AreEqual(4, sim.Standing);
+        }
+
+        static List<int> Chain(ForestSim sim, int tree, float x, float z)
+        {
+            var list = new List<int>();
+            sim.Chain(tree, x, z, list);
+            return list;
+        }
+
+        [Test]
+        public void FallingTreesTakeDownTheOnesInLine()
+        {
+            var sim = Row(5);
+            CollectionAssert.AreEqual(new[] { 1, 2, 3, 4 }, Chain(sim, 1, 1, 0), "along the row");
+            CollectionAssert.AreEqual(new[] { 1, 0 }, Chain(sim, 1, -1, 0), "the other way");
+            CollectionAssert.AreEqual(new[] { 1 }, Chain(sim, 1, 0, 1), "across the row");
+        }
+
+        [Test]
+        public void AGapStopsTheChain()
+        {
+            var sim = Row(5);
+            sim.Damage(2, 2);
+            CollectionAssert.AreEqual(new[] { 0, 1 }, Chain(sim, 0, 1, 0));
+            Assert.IsEmpty(Chain(sim, 2, 1, 0), "a stump can't fall");
         }
 
         [Test]

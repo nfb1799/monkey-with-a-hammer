@@ -15,5 +15,5 @@ MonoBehaviour:
   health: 3
   range: 20
   minRange: 5
-  regrowRadius: 6
+  regrowRadius: 4
   attack: {fileID: 11400000, guid: e72cc96a77afac9478d00f1e08dfb79b, type: 2}

@@ -145,6 +145,7 @@ MonoBehaviour:
   hurt: {fileID: 2100000, guid: 572357359b5668b4ba0673b106b63b54, type: 2}
   regrown: {fileID: 2100000, guid: f4d6fb782df794e41bf57ec0cebfd3e8, type: 2}
   faded: {fileID: 2100000, guid: afca9dde670623f4f9d67b429b2646a3, type: 2}
+  hurtFaded: {fileID: 2100000, guid: 7e96f93f765f42b48b6752555b096d8d, type: 2}
 --- !u!136 &6687672784459390412
 CapsuleCollider:
   m_ObjectHideFlags: 0

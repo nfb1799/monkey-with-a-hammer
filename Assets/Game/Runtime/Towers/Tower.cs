@@ -43,7 +43,14 @@ namespace MonkeyHammer
             Level.TowerSmashed(this);
         }
 
-        bool InRange
+        /// <summary>Is the monkey in range with nothing hiding him?</summary>
+        public bool Sees => InRange && CanSee;
+        /// <summary>Can trees hide the monkey from this tower?</summary>
+        public virtual bool NeedsSight => false;
+        protected virtual bool CanSee => true;
+        protected virtual Vector3 AimPoint => Target;
+
+        public bool InRange
         {
             get
             {
@@ -59,14 +66,15 @@ namespace MonkeyHammer
             if (Smashed) return;
             if (!Level.Running) { if (phase != Phase.Idle) { phase = Phase.Idle; StopAttack(); } return; }
 
-            if (InRange || phase != Phase.Idle)
-                head.rotation = Quaternion.LookRotation(Flat.Direction(transform.position, Target, head.forward));
+            bool sees = Sees;
+            if (sees || phase == Phase.Windup || phase == Phase.Attack)
+                head.rotation = Quaternion.LookRotation(Flat.Direction(transform.position, AimPoint, head.forward));
 
             timer -= Time.deltaTime;
             switch (phase)
             {
                 case Phase.Idle:
-                    if (!InRange) break;
+                    if (!sees) break;
                     phase = Phase.Windup;
                     timer = Attack.windup;
                     WindupStarted();

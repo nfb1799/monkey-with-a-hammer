@@ -46,6 +46,7 @@ namespace MonkeyHammer
             // The marker is a child, so hold it on the ground while the shell moves.
             marker.SetPositionAndRotation(target + Vector3.up * 0.04f, Quaternion.identity);
             countdown.localScale = new Vector3(t, 1f, t);
+            Pool.ThreatenBlast(target, Attack.blastRadius);
             if (t >= 1f) Explode(target);
         }
 

@@ -11,6 +11,8 @@ namespace MonkeyHammer
         VisualElement hearts, forestFill, loseMark, result;
         Label forest, best, towers, title, details, hint;
 
+        float shownForest;
+
         void OnEnable()
         {
             var root = GetComponent<UIDocument>().rootVisualElement;
@@ -65,6 +67,12 @@ namespace MonkeyHammer
         void SetForest(float percent)
         {
             forest.text = Format(percent);
+            if (percent < shownForest)
+            {
+                forest.AddToClassList("hurt");
+                forest.schedule.Execute(() => forest.RemoveFromClassList("hurt")).StartingIn(300);
+            }
+            shownForest = percent;
             forestFill.style.width = Length.Percent(percent);
         }
 

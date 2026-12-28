@@ -27,7 +27,6 @@ namespace MonkeyHammer.Tests
         {
             readonly Level level;
             readonly bool careful;
-            readonly Vector3[] trees;
             readonly float phase;
             float nextSwing, nextRoll, nextThink;
             Vector3 dodge;
@@ -37,7 +36,6 @@ namespace MonkeyHammer.Tests
                 this.level = level;
                 this.careful = careful;
                 this.phase = phase;
-                trees = level.Forest.GetComponentsInChildren<TreeView>().Select(t => t.transform.position).ToArray();
             }
 
             public PlayerInputs Read(Vector3 me)
@@ -72,9 +70,12 @@ namespace MonkeyHammer.Tests
                 {
                     float range = Flat.Distance(tower.transform.position, spot);
                     if (tower.Smashed || range > tower.Def.range) continue;
-                    if (tower is Mortar) { harm += 2f * trees.Count(t => Flat.Distance(t, spot) < tower.Def.attack.blastRadius + 0.4f); continue; }
+                    if (tower is Mortar) { harm += 0.5f * level.Forest.CountBlast(spot, tower.Def.attack.blastRadius); continue; }
                     var line = Flat.Direction(tower.transform.position, spot, Vector3.forward);
-                    if (Physics.SphereCast(tower.transform.position + Vector3.up, 0.15f, line, out _, tower.Def.attack.maxDistance, Layers.TreeMask)) harm += 1.5f;
+                    var from = tower.transform.position + Vector3.up;
+                    if (range > tower.Def.alwaysSeesWithin && Physics.SphereCast(from, 0.6f, line, out _, range, Layers.TreeMask)) continue;
+                    if (Physics.SphereCast(from, 0.15f, line, out var hit, tower.Def.attack.maxDistance, Layers.TreeMask))
+                        harm += level.Forest.CountChain(hit.collider.GetComponent<TreeView>().Index, line);
                 }
                 return harm;
             }

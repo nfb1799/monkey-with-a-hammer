@@ -10,12 +10,13 @@ namespace MonkeyHammer
         [SerializeField] Renderer canopy;
         [SerializeField] GameObject stump;
         [SerializeField] Collider body;
-        [SerializeField] Material healthy, hurt, regrown, faded;
+        [SerializeField] Material healthy, hurt, regrown, faded, hurtFaded;
 
         ForestSystem forest;
         int index;
+        public int Index => index;
         Material current;
-        bool isFaded;
+        bool isFaded, isThreatened;
 
         public void Bind(ForestSystem owner, int i)
         {
@@ -23,6 +24,9 @@ namespace MonkeyHammer
             index = i;
             Show(TreeState.Healthy, false);
         }
+
+        /// <summary>Marks this tree, and all it would take down, as at stake for this frame.</summary>
+        public void Threaten(Vector3 fallDirection) => forest.Threaten(index, fallDirection);
 
         public void TakeHit(in Hit hit) => forest.Damage(index, hit);
 
@@ -35,7 +39,7 @@ namespace MonkeyHammer
             top.gameObject.SetActive(true);
             top.localRotation = Quaternion.identity;
             current = damaged ? hurt : state == TreeState.Regrown ? regrown : healthy;
-            canopy.sharedMaterial = isFaded ? faded : current;
+            Paint();
         }
 
         /// <summary>Tips the tree over. At 1 it is gone and only the stump is left.</summary>
@@ -53,7 +57,16 @@ namespace MonkeyHammer
         {
             if (on == isFaded) return;
             isFaded = on;
-            canopy.sharedMaterial = on ? faded : current;
+            Paint();
         }
+
+        public void ShowThreat(bool on)
+        {
+            if (on == isThreatened) return;
+            isThreatened = on;
+            Paint();
+        }
+
+        void Paint() => canopy.sharedMaterial = isThreatened ? (isFaded ? hurtFaded : hurt) : isFaded ? faded : current;
     }
 }

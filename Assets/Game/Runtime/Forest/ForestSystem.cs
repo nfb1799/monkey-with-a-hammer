@@ -7,21 +7,25 @@ namespace MonkeyHammer
     /// <summary>Connects the forest rules to the trees in the scene, and does all their per-frame work in one place.</summary>
     public sealed class ForestSystem : MonoBehaviour
     {
-        const float FallTime = 0.4f, PunchTime = 0.2f, FadeRadius = 1.7f, CanopyHeight = 2.2f;
+        const float FallTime = 0.45f, StrikeAt = 0.6f, PunchTime = 0.2f, FadeRadius = 1.7f, CanopyHeight = 2.2f;
 
-        struct Motion { public int Tree; public float Time; public Vector3 Direction; public bool Falling; }
+        struct Motion { public int Tree; public float Time; public Vector3 Direction; public bool Falling, Struck; }
 
         TreeView[] views;
         Vector3[] positions;
         ForestSim sim;
         readonly List<Motion> motions = new List<Motion>();
-        readonly List<int> regrown = new List<int>();
+        readonly List<(int tree, Vector3 direction)> strikes = new List<(int, Vector3)>();
+        readonly List<int> regrown = new List<int>(), chain = new List<int>(), under = new List<int>();
+        bool[] threatened;
 
         public float Percent => sim.Percent;
         public int Standing => sim.Standing;
         public int Count => sim.Count;
+        /// <summary>Set when the run is over, so trees still falling don't change the result.</summary>
+        public bool Finished { get; set; }
 
-        public void Begin(int treeHealth)
+        public void Begin(LevelDef def)
         {
             views = GetComponentsInChildren<TreeView>();
             positions = new Vector3[views.Length];
@@ -32,12 +36,13 @@ namespace MonkeyHammer
                 points.Add((positions[i].x, positions[i].z));
                 views[i].Bind(this, i);
             }
-            sim = new ForestSim(points, treeHealth);
+            sim = new ForestSim(points, def.treeHealth, def.treeFallLength, def.treeFallWidth);
+            threatened = new bool[views.Length];
         }
 
         public void Damage(int i, in Hit hit)
         {
-            if (!sim.IsStanding(i)) return;
+            if (Finished || !sim.IsStanding(i)) return;
             bool fell = sim.Damage(i, hit.Amount);
             views[i].Show(sim.State(i), !fell);
             StartMotion(i, fell, Flat.Direction(Vector3.zero, hit.Direction, Vector3.forward));
@@ -71,10 +76,57 @@ namespace MonkeyHammer
             {
                 var m = motions[i];
                 m.Time += Time.deltaTime;
+                if (m.Falling && !m.Struck && m.Time >= FallTime * StrikeAt)
+                {
+                    m.Struck = true;
+                    strikes.Add((m.Tree, m.Direction));
+                }
                 float t = m.Time / (m.Falling ? FallTime : PunchTime);
                 if (m.Falling) views[m.Tree].Fall(m.Direction, t);
                 else views[m.Tree].Punch(t >= 1f ? 0f : 0.25f * Mathf.Sin(t * Mathf.PI));
                 if (t >= 1f) motions.RemoveAt(i); else motions[i] = m;
+            }
+            // After the loop, because each tree that comes down starts a motion of its own.
+            foreach (var (tree, direction) in strikes)
+            {
+                under.Clear();
+                sim.Under(tree, direction.x, direction.z, under);
+                foreach (int j in under) Damage(j, new Hit(this, int.MaxValue, HitType.FallingTree, direction));
+            }
+            strikes.Clear();
+        }
+
+        public void Threaten(int i, Vector3 fallDirection)
+        {
+            var d = Flat.Direction(Vector3.zero, fallDirection, Vector3.forward);
+            sim.Chain(i, d.x, d.z, chain);
+            foreach (int j in chain) threatened[j] = true;
+        }
+
+        /// <summary>How many trees would come down if this one fell this way.</summary>
+        public int CountChain(int i, Vector3 fallDirection)
+        {
+            var d = Flat.Direction(Vector3.zero, fallDirection, Vector3.forward);
+            sim.Chain(i, d.x, d.z, chain);
+            return chain.Count;
+        }
+
+        /// <summary>How many trees would come down if a blast went off here.</summary>
+        public int CountBlast(Vector3 center, float radius)
+        {
+            int count = 0;
+            for (int i = 0; i < positions.Length; i++)
+                if (sim.IsStanding(i) && Flat.Distance(positions[i], center) <= radius) count += CountChain(i, positions[i] - center);
+            return count;
+        }
+
+        // Towers and shells mark their threats in Update; this shows them and starts over.
+        void LateUpdate()
+        {
+            for (int i = 0; i < views.Length; i++)
+            {
+                views[i].ShowThreat(threatened[i]);
+                threatened[i] = false;
             }
         }
 

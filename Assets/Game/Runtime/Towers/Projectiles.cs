@@ -71,6 +71,13 @@ namespace MonkeyHammer
             }
         }
 
+        /// <summary>Marks the trees a blast here would bring down.</summary>
+        public void ThreatenBlast(Vector3 center, float radius)
+        {
+            int n = Physics.OverlapSphereNonAlloc(center, radius, found, Layers.TreeMask);
+            for (int i = 0; i < n; i++) found[i].GetComponent<TreeView>().Threaten(found[i].transform.position - center);
+        }
+
         /// <summary>Hurts trees always, the monkey unless he batted it, and towers only if he did.</summary>
         public void Blast(Tower shooter, AttackDef attack, Vector3 center, bool batted)
         {

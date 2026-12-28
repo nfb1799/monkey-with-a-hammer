@@ -22,6 +22,8 @@ namespace MonkeyHammer
         public Tower[] Towers { get; private set; }
         public int TowersLeft { get; private set; }
         public bool Running { get; private set; }
+        /// <summary>True while trees hide the monkey from every turret that could otherwise shoot him.</summary>
+        public bool PlayerHidden { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Reset() => Current = null;
@@ -29,7 +31,7 @@ namespace MonkeyHammer
         void Awake()
         {
             Current = this;
-            forest.Begin(def.treeHealth);
+            forest.Begin(def);
             projectiles.Begin(this);
             player.Begin(this);
             Towers = GetComponentsInChildren<Tower>();
@@ -53,6 +55,18 @@ namespace MonkeyHammer
             if (TowersLeft == 0) End(true, null);
         }
 
+        void Update()
+        {
+            bool inReach = false, seen = false;
+            foreach (var tower in Towers)
+            {
+                if (tower.Smashed || !tower.NeedsSight || !tower.InRange) continue;
+                inReach = true;
+                if (tower.Sees) { seen = true; break; }
+            }
+            PlayerHidden = Running && inReach && !seen;
+        }
+
         void LateUpdate()
         {
             if (Running && forest.Percent < def.loseBelowPercent) End(false, "The forest is gone");
@@ -62,6 +76,7 @@ namespace MonkeyHammer
         {
             if (!Running) return;
             Running = false;
+            forest.Finished = true;
             GameEvents.RaiseLevelEnded(new LevelResult(won, forest.Percent, reason));
         }
 
