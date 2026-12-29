@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Monkey With a Hammer</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #FFE9C2; }
+      #unity-canvas { display: block; width: 100vw; height: 100vh; outline: none; }
+      #loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; font: bold 24px sans-serif; color: #23211F; }
+    </style>
+  </head>
+  <body>
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+    <div id="loading">Loading</div>
+    <script src="Build/3dfc987210e1499a93d69bcdf61e438a.loader.js"></script>
+    <script>
+      const canvas = document.querySelector("#unity-canvas");
+      const loading = document.querySelector("#loading");
+      canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+      createUnityInstance(canvas, {
+        arguments: [],
+        dataUrl: "Build/b87297bb9581d7b81ec130f94b4f4cff.data.unityweb",
+        frameworkUrl: "Build/80a915c32d529b1a68db596e54b3024a.framework.js.unityweb",
+        codeUrl: "Build/834faa8789f960ca9f991785f323d93c.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "nfb1799",
+        productName: "Monkey With a Hammer",
+        productVersion: "0.1.0",
+      }, (progress) => { loading.textContent = "Loading " + Math.round(progress * 100) + "%"; })
+        .then(() => { loading.remove(); canvas.focus(); })
+        .catch((message) => { loading.textContent = message; });
+    </script>
+  </body>
+</html>
