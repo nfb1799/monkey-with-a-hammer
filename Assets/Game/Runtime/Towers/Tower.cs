@@ -52,6 +52,7 @@ namespace MonkeyHammer
                     if (!sees) break;
                     phase = Phase.Windup;
                     timer = Attack.windup;
+                    GameEvents.Raise(Cue.TowerWindup, transform.position);
                     WindupStarted();
                     break;
                 case Phase.Windup:

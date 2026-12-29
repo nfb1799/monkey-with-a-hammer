@@ -8,6 +8,9 @@ namespace MonkeyHammer
         [SerializeField] TowerDef def;
         [SerializeField] GameObject intact, rubble;
         [SerializeField] Collider body;
+        [Tooltip("Pieces that fly off when it is smashed.")]
+        [SerializeField] Mesh[] parts;
+        [SerializeField] int workers = 1;
 
         float punch;
 
@@ -31,12 +34,15 @@ namespace MonkeyHammer
             if (Smashed || hit.Amount <= 0) return;
             Health = Mathf.Max(0, Health - hit.Amount);
             Punch();
-            if (!Smashed) { Hurt(); return; }
+            if (!Smashed) { GameEvents.Raise(Cue.TowerHit, transform.position); Hurt(); return; }
             Stop();
             Show();
+            GameEvents.Raise(SmashCue, transform.position);
+            GameEvents.RaiseBroke(transform.position, parts, workers);
             Level.StructureSmashed(this);
         }
 
+        protected virtual Cue SmashCue => Cue.TowerSmashed;
         protected void Punch() => punch = 1f;
 
         public void Restore()

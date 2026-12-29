@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: SawAttack
   m_EditorClassIdentifier: Game.Runtime::MonkeyHammer.AttackDef
   causeText: Sawn up by a logging mech
+  tip: Step out of the circle before the saw comes round.
   playerDamage: 1
   treeDamage: 1
   battedTowerDamage: 1

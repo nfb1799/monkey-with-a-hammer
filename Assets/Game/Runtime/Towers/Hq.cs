@@ -16,6 +16,8 @@ namespace MonkeyHammer
         public bool Shielded => rules.IsUp;
         public int GeneratorsLeft => rules.GeneratorsLeft;
 
+        protected override Cue SmashCue => Cue.HqSmashed;
+
         public void Link(int generators)
         {
             rules = new HqShield(generators);
@@ -24,12 +26,19 @@ namespace MonkeyHammer
 
         public void GeneratorSmashed(int index)
         {
-            if (rules.Smash(index)) shield.SetActive(false);
+            if (!rules.Smash(index)) return;
+            shield.SetActive(false);
+            GameEvents.Raise(Cue.ShieldDown, transform.position);
         }
 
         public override void TakeHit(in Hit hit)
         {
-            if (Shielded) { shieldPunch = 1f; return; }
+            if (Shielded)
+            {
+                shieldPunch = 1f;
+                GameEvents.Raise(Cue.ShieldHit, transform.position);
+                return;
+            }
             base.TakeHit(hit);
         }
 
@@ -43,6 +52,7 @@ namespace MonkeyHammer
         {
             if (volleyFired || Health * 2 > Def.health) return;
             volleyFired = true;
+            GameEvents.Raise(Cue.Volley, transform.position);
             var center = Flat.Of(Target);
             Level.Projectiles.FireShell(this, Attack, muzzle.position, center);
             for (int i = 0; i < Attack.volleyRing; i++)

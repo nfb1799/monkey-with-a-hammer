@@ -1,0 +1,362 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f868ab04084a8d84c807284aae6339f2, type: 3}
+  m_Name: Feedback
+  m_EditorClassIdentifier: Game.Runtime::MonkeyHammer.FeedbackDef
+  entries:
+  - cue: 0
+    clips:
+    - {fileID: 8300000, guid: 7bc70115894cee742b0300a20d7677d7, type: 3}
+    - {fileID: 8300000, guid: 134b1f77bd17ca44ab85357c2428ba8c, type: 3}
+    - {fileID: 8300000, guid: 35ab345b01a6b154b98eb4bf5736795b, type: 3}
+    volume: 0.55
+    pitchSpread: 0.06
+    soundGap: 0.05
+    shake: 0
+    freeze: 0
+    bursts: []
+  - cue: 1
+    clips:
+    - {fileID: 8300000, guid: b10bbd1f31f0aa74eba554716e586448, type: 3}
+    volume: 0.6
+    pitchSpread: 0.06
+    soundGap: 0.05
+    shake: 0
+    freeze: 0
+    bursts:
+    - effect: {fileID: 4456382173882848516, guid: cbc1bbbefb4a8d2408dcf328171612be, type: 3}
+      count: 5
+      height: 0.1
+  - cue: 2
+    clips:
+    - {fileID: 8300000, guid: e8684a6b08d9a5d41a38b184e08428b4, type: 3}
+    volume: 0.9
+    pitchSpread: 0.06
+    soundGap: 0.05
+    shake: 0.8
+    freeze: 0.05
+    bursts:
+    - effect: {fileID: 4456382173882848516, guid: cbc1bbbefb4a8d2408dcf328171612be, type: 3}
+      count: 22
+      height: 0.1
+    - effect: {fileID: 7396858104651525732, guid: e30f4af84a0b5cb44a4252b8322754fb, type: 3}
+      count: 8
+      height: 0.2
+  - cue: 3
+    clips:
+    - {fileID: 8300000, guid: 9279d059dee8f2f4591dcfdedfd96204, type: 3}
+    volume: 0.9
+    pitchSpread: 0.06
+    soundGap: 0.05
+    shake: 0.45
+    freeze: 0.06
+    bursts:
+    - effect: {fileID: 3862847315842745332, guid: ecab0e9dbe3b9e74c8fc4d991f3cebe7, type: 3}
+      count: 12
+      height: 1
+  - cue: 4
+    clips:
+    - {fileID: 8300000, guid: 6954fa8eff3b2f54e9d8639fc6f3e310, type: 3}
+    volume: 0.9
+    pitchSpread: 0.06
+    soundGap: 0.05
+    shake: 0.7
+    freeze: 0.07
+    bursts:
+    - effect: {fileID: 7396858104651525732, guid: e30f4af84a0b5cb44a4252b8322754fb, type: 3}
+      count: 10
+      height: 0.9
+  - cue: 5
+    clips:
+    - {fileID: 8300000, guid: 3663749999928bd45beb41ce0b698829, type: 3}
+    volume: 0.4
+    pitchSpread: 0.06
+    soundGap: 0.12
+    shake: 0
+    freeze: 0
+    bursts: []
+  - cue: 6
+    clips:
+    - {fileID: 8300000, guid: 4d71a0ab7ba075f4cbf8e4aec351d7e8, type: 3}
+    - {fileID: 8300000, guid: 00f0be54a646b5941b58c56855104532, type: 3}
+    - {fileID: 8300000, guid: 80d001d1e780c214c974a22f59b4f4be, type: 3}
+    volume: 0.5
+    pitchSpread: 0.06
+    soundGap: 0.03
+    shake: 0
+    freeze: 0
+    bursts:
+    - effect: {fileID: 3862847315842745332, guid: ecab0e9dbe3b9e74c8fc4d991f3cebe7, type: 3}
+      count: 3
+      height: 0
+  - cue: 7
+    clips:
+    - {fileID: 8300000, guid: 84f585843c2631045bce6d35fd4b689d, type: 3}
+    volume: 0.7
+    pitchSpread: 0.06
+    soundGap: 0.05
+    shake: 0
+    freeze: 0
+    bursts: []
+  - cue: 8
+    clips:
+    - {fileID: 8300000, guid: 72e450ad6de67494ab6a97f8ea96c8cf, type: 3}
+    volume: 0.9
+    pitchSpread: 0.06
+    soundGap: 0.05
+    shake: 0.5
+    freeze: 0
+    bursts:
+    - effect: {fileID: 377725100672461550, guid: d4dec78db67d3704fa3ed82235d5f51f, type: 3}
+      count: 16
+      height: 4.3
+  - cue: 9
+    clips:
+    - {fileID: 8300000, guid: 380d99392edaf534da7e17a91ed8bc2c, type: 3}
+    volume: 0.8
+    pitchSpread: 0.06
+    soundGap: 0.06
+    shake: 0.55
+    freeze: 0
+    bursts:
+    - effect: {fileID: 377725100672461550, guid: d4dec78db67d3704fa3ed82235d5f51f, type: 3}
+      count: 8
+      height: 0.4
+    - effect: {fileID: 7250031253814786408, guid: c0a351ae1d483ac4abb89232489c8f7d, type: 3}
+      count: 14
+      height: 0.4
+    - effect: {fileID: 4456382173882848516, guid: cbc1bbbefb4a8d2408dcf328171612be, type: 3}
+      count: 8
+      height: 0.1
+  - cue: 10
+    clips:
+    - {fileID: 8300000, guid: 34bcdfa1e6cc72442a05a1c891b19c8b, type: 3}
+    - {fileID: 8300000, guid: f946c7f871593be4eb0c04e890882b3a, type: 3}
+    - {fileID: 8300000, guid: baeca2d393f37e64580a542903edb199, type: 3}
+    volume: 0.85
+    pitchSpread: 0.06
+    soundGap: 0.03
+    shake: 0.35
+    freeze: 0.045
+    bursts:
+    - effect: {fileID: 3862847315842745332, guid: ecab0e9dbe3b9e74c8fc4d991f3cebe7, type: 3}
+      count: 9
+      height: 1
+    - effect: {fileID: 4167329610161065584, guid: 0472148136a164342bffb0105935c2cf, type: 3}
+      count: 4
+      height: 1
+  - cue: 11
+    clips:
+    - {fileID: 8300000, guid: 383db90d7f0229a49a002a1de32b1d15, type: 3}
+    volume: 0.95
+    pitchSpread: 0.06
+    soundGap: 0.05
+    shake: 0.75
+    freeze: 0.09
+    bursts:
+    - effect: {fileID: 4167329610161065584, guid: 0472148136a164342bffb0105935c2cf, type: 3}
+      count: 16
+      height: 0.8
+    - effect: {fileID: 4456382173882848516, guid: cbc1bbbefb4a8d2408dcf328171612be, type: 3}
+      count: 14
+      height: 0.2
+    - effect: {fileID: 377725100672461550, guid: d4dec78db67d3704fa3ed82235d5f51f, type: 3}
+      count: 6
+      height: 0.8
+  - cue: 12
+    clips:
+    - {fileID: 8300000, guid: 106851d7df97cdf499e5ad2e7bc7a6cf, type: 3}
+    volume: 0.95
+    pitchSpread: 0.06
+    soundGap: 0.05
+    shake: 0.85
+    freeze: 0.1
+    bursts:
+    - effect: {fileID: 4167329610161065584, guid: 0472148136a164342bffb0105935c2cf, type: 3}
+      count: 14
+      height: 0.8
+    - effect: {fileID: 3862847315842745332, guid: ecab0e9dbe3b9e74c8fc4d991f3cebe7, type: 3}
+      count: 20
+      height: 1
+    - effect: {fileID: 377725100672461550, guid: d4dec78db67d3704fa3ed82235d5f51f, type: 3}
+      count: 8
+      height: 0.8
+  - cue: 13
+    clips:
+    - {fileID: 8300000, guid: 9f0e33ccdb0038745ad92b894601e69b, type: 3}
+    volume: 1
+    pitchSpread: 0.06
+    soundGap: 0.05
+    shake: 1
+    freeze: 0.2
+    bursts:
+    - effect: {fileID: 4167329610161065584, guid: 0472148136a164342bffb0105935c2cf, type: 3}
+      count: 40
+      height: 1.5
+    - effect: {fileID: 377725100672461550, guid: d4dec78db67d3704fa3ed82235d5f51f, type: 3}
+      count: 24
+      height: 1.5
+    - effect: {fileID: 4456382173882848516, guid: cbc1bbbefb4a8d2408dcf328171612be, type: 3}
+      count: 30
+      height: 0.2
+    - effect: {fileID: 7250031253814786408, guid: c0a351ae1d483ac4abb89232489c8f7d, type: 3}
+      count: 16
+      height: 2
+  - cue: 14
+    clips:
+    - {fileID: 8300000, guid: 0682ca3004922894fa4eeee38c165642, type: 3}
+    volume: 0.8
+    pitchSpread: 0.06
+    soundGap: 0.05
+    shake: 0.2
+    freeze: 0
+    bursts: []
+  - cue: 15
+    clips:
+    - {fileID: 8300000, guid: 9585916e72388914db896fb0a17359b2, type: 3}
+    volume: 0.9
+    pitchSpread: 0.06
+    soundGap: 0.05
+    shake: 0.3
+    freeze: 0
+    bursts: []
+  - cue: 16
+    clips:
+    - {fileID: 8300000, guid: 423e8cc18727e7d4e9898baeda55f249, type: 3}
+    volume: 0.8
+    pitchSpread: 0.06
+    soundGap: 0.05
+    shake: 0.4
+    freeze: 0.05
+    bursts:
+    - effect: {fileID: 4167329610161065584, guid: 0472148136a164342bffb0105935c2cf, type: 3}
+      count: 8
+      height: 0.8
+    - effect: {fileID: 4456382173882848516, guid: cbc1bbbefb4a8d2408dcf328171612be, type: 3}
+      count: 6
+      height: 0.2
+  - cue: 17
+    clips:
+    - {fileID: 8300000, guid: 515d801d913c26d4694b68639d6b398d, type: 3}
+    - {fileID: 8300000, guid: b9d0abcbcd6bd464e8ec428b83b33c24, type: 3}
+    - {fileID: 8300000, guid: 15daa7a5498f00c40867cd099a9b32b4, type: 3}
+    volume: 0.5
+    pitchSpread: 0.06
+    soundGap: 0.05
+    shake: 0
+    freeze: 0
+    bursts:
+    - effect: {fileID: 2526093313336639305, guid: 65cc6c1d183b03344b19b156572467f7, type: 3}
+      count: 5
+      height: 2
+  - cue: 18
+    clips:
+    - {fileID: 8300000, guid: 05f9354212e7c1b4887f7aff6548ff4d, type: 3}
+    - {fileID: 8300000, guid: d6f0d28c321b8764b9e573dde188cf78, type: 3}
+    - {fileID: 8300000, guid: c018430fd8c713d48ba4293e81264427, type: 3}
+    volume: 0.65
+    pitchSpread: 0.06
+    soundGap: 0.07
+    shake: 0.12
+    freeze: 0
+    bursts:
+    - effect: {fileID: 2526093313336639305, guid: 65cc6c1d183b03344b19b156572467f7, type: 3}
+      count: 12
+      height: 1.8
+    - effect: {fileID: 7396858104651525732, guid: e30f4af84a0b5cb44a4252b8322754fb, type: 3}
+      count: 5
+      height: 0.5
+  - cue: 19
+    clips:
+    - {fileID: 8300000, guid: 84f585843c2631045bce6d35fd4b689d, type: 3}
+    volume: 0.55
+    pitchSpread: 0.06
+    soundGap: 0.15
+    shake: 0
+    freeze: 0
+    bursts:
+    - effect: {fileID: 7250031253814786408, guid: c0a351ae1d483ac4abb89232489c8f7d, type: 3}
+      count: 8
+      height: 1.8
+  - cue: 20
+    clips:
+    - {fileID: 8300000, guid: ad20cc5834ec7e54ba6d5efc0352abd5, type: 3}
+    volume: 0.7
+    pitchSpread: 0.06
+    soundGap: 0.08
+    shake: 0
+    freeze: 0
+    bursts:
+    - effect: {fileID: 377725100672461550, guid: d4dec78db67d3704fa3ed82235d5f51f, type: 3}
+      count: 8
+      height: 1.8
+  - cue: 21
+    clips:
+    - {fileID: 8300000, guid: cbe34ad32a443684faf15512bc9b309f, type: 3}
+    - {fileID: 8300000, guid: 71edbd5bb17cf2e439f954f451a90321, type: 3}
+    - {fileID: 8300000, guid: 8a515421cfdcac249b0d416a9f1f8730, type: 3}
+    - {fileID: 8300000, guid: 56fd4c731604e5e43ab24fd5f7d66d29, type: 3}
+    volume: 0.4
+    pitchSpread: 0.06
+    soundGap: 0.08
+    shake: 0
+    freeze: 0
+    bursts:
+    - effect: {fileID: 2918521457415984214, guid: deddf3a17a1860b4a941190548963e1b, type: 3}
+      count: 8
+      height: 1
+  - cue: 22
+    clips:
+    - {fileID: 8300000, guid: 293961dcf3903c74299ac78318bf11b3, type: 3}
+    - {fileID: 8300000, guid: 9b9e6a19ccb322743bd8d3a31aa2a704, type: 3}
+    - {fileID: 8300000, guid: ed05b1f09c7fe8141a98c8d36f6a8e29, type: 3}
+    volume: 0.45
+    pitchSpread: 0.06
+    soundGap: 0.12
+    shake: 0
+    freeze: 0
+    bursts: []
+  - cue: 23
+    clips:
+    - {fileID: 8300000, guid: fd3934853a84b9048b2ee8db0f507075, type: 3}
+    volume: 0.7
+    pitchSpread: 0.06
+    soundGap: 0.05
+    shake: 0
+    freeze: 0
+    bursts: []
+  - cue: 24
+    clips:
+    - {fileID: 8300000, guid: b56eca7e5eca7e343b4ac9ea3036ed17, type: 3}
+    volume: 0.9
+    pitchSpread: 0.06
+    soundGap: 0.05
+    shake: 0
+    freeze: 0
+    bursts: []
+  - cue: 25
+    clips:
+    - {fileID: 8300000, guid: 93033c459d9427b4a9d5c3f9afa3165c, type: 3}
+    volume: 0.8
+    pitchSpread: 0.06
+    soundGap: 0.05
+    shake: 0
+    freeze: 0
+    bursts: []
+  music: {fileID: 8300000, guid: e1a7fd2ba18aa6840862312a0a927c85, type: 3}
+  musicVolume: 0.4
+  flame: {fileID: 8300000, guid: 3277dee38fd2695499e144c487fcb617, type: 3}
+  fire: {fileID: 8300000, guid: 4fb555a8c9e242940b54163a1a9a7e0c, type: 3}
+  flameVolume: 0.5
+  fireVolume: 0.35
+  fullVolumeWithin: 9
+  silentBeyond: 28

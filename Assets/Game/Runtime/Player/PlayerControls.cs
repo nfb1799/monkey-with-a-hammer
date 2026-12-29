@@ -21,7 +21,10 @@ namespace MonkeyHammer
     public sealed class DeviceControls : IPlayerControls, System.IDisposable
     {
         readonly InputAction move, aim, swing, roll;
-        bool usingPad;
+        static bool usingPad;
+
+        /// <summary>Whether the last input came from a gamepad, so hints can name the right button.</summary>
+        public static bool UsingPad => usingPad;
 
         public DeviceControls()
         {

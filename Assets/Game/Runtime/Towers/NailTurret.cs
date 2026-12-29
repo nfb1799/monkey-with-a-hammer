@@ -55,6 +55,10 @@ namespace MonkeyHammer
             aimLine.widthMultiplier = Mathf.Lerp(0.04f, 0.14f, progress);
         }
 
-        protected override void Fire() => Level.Projectiles.FireNail(this, Attack, muzzle.position, AimDirection);
+        protected override void Fire()
+        {
+            GameEvents.Raise(Cue.NailFired, muzzle.position);
+            Level.Projectiles.FireNail(this, Attack, muzzle.position, AimDirection);
+        }
     }
 }

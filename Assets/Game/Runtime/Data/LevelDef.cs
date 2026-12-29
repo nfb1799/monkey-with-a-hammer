@@ -10,6 +10,8 @@ namespace MonkeyHammer
         public int treeHealth = 2;
         [Tooltip("The run is lost when the forest drops below this.")]
         public float loseBelowPercent = 50f;
+        public float twoStarsPercent = 60f;
+        public float threeStarsPercent = 85f;
 
         [Header("Fire")]
         public float burnTime = 5f;

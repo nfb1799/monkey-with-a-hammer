@@ -16,6 +16,7 @@ namespace MonkeyHammer.Tests
         {
             public float? BestForest(string levelId) => null;
             public void SaveBestForest(string levelId, float percent) { }
+            public bool SoundOn { get; set; } = true;
         }
 
         /// <summary>
@@ -44,7 +45,7 @@ namespace MonkeyHammer.Tests
                 var target = level.Structures.Where(s => !s.Smashed && Far(s) < 5f && !(s is Hq && level.Hq.Shielded)).OrderBy(Far).FirstOrDefault();
                 if (!target) target = level.Generators.Where(g => !g.Smashed).OrderBy(Far).FirstOrDefault();
                 if (!target) target = level.Hq;
-                var to = Flat.Direction(me, target.transform.position, Vector3.forward);
+                var to = Flat.Direction(me, level.WayTo(me, target.transform.position), Vector3.forward);
                 float distance = Flat.Distance(me, target.transform.position);
                 float reach = target is Hq ? 2.8f : 1.9f;
                 var side = Vector3.Cross(Vector3.up, to);
@@ -96,7 +97,12 @@ namespace MonkeyHammer.Tests
                 yield return SceneManager.LoadSceneAsync("Bootstrap");
                 var game = Object.FindFirstObjectByType<Game>();
                 game.Saves = new NoSaves();
-                while (!Level.Current || !Level.Current.Running) yield return null;
+                game.PauseWithoutFocus = false;
+                while (!Level.Current) yield return null;
+                yield return null;
+                Assert.IsFalse(Level.Current.Running, "the title screen waits");
+                game.Play(false);
+                Assert.IsTrue(Level.Current.Running);
                 var log = new StringBuilder();
                 LevelResult? result = null;
                 int runsWon = 0, runsWithTreeLoss = 0;

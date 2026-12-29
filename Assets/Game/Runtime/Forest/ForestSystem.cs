@@ -22,6 +22,9 @@ namespace MonkeyHammer
         public float Percent => sim.Percent;
         public int Standing => sim.Standing;
         public int Count => sim.Count;
+        public int Burning { get; private set; }
+        /// <summary>Is any tree yellow right now?</summary>
+        public bool AnyThreatened { get; private set; }
         /// <summary>Set when the run is over, so trees still falling don't change the result.</summary>
         public bool Finished { get; set; }
 
@@ -70,7 +73,22 @@ namespace MonkeyHammer
         public void Ignite(Vector3 from, Vector3 direction, float range, float halfAngle)
         {
             for (int i = 0; i < positions.Length; i++)
-                if (InFan(i, from, direction, range, halfAngle) && sim.Ignite(i)) views[i].Show(sim.State(i), false);
+                if (InFan(i, from, direction, range, halfAngle) && sim.Ignite(i)) Lit(i);
+        }
+
+        void Lit(int i)
+        {
+            views[i].Show(sim.State(i), false);
+            GameEvents.Raise(Cue.TreeIgnited, positions[i]);
+        }
+
+        /// <summary>Distance to the nearest burning tree, or a very large number.</summary>
+        public float NearestFire(Vector3 from)
+        {
+            float best = float.MaxValue;
+            for (int i = 0; Burning > 0 && i < positions.Length; i++)
+                if (sim.State(i) == TreeState.Burning) best = Mathf.Min(best, Flat.Distance(positions[i], from));
+            return best;
         }
 
         public void ThreatenFire(Vector3 from, Vector3 direction, float range, float halfAngle)
@@ -86,6 +104,7 @@ namespace MonkeyHammer
                 if (!InFan(i, from, direction, range, halfAngle) || !sim.Extinguish(i)) continue;
                 views[i].Show(sim.State(i), false);
                 StartMotion(i, false, Vector3.forward);
+                GameEvents.Raise(Cue.FireOut, positions[i]);
             }
         }
 
@@ -94,15 +113,22 @@ namespace MonkeyHammer
             ignited.Clear();
             burned.Clear();
             sim.Tick(dt, ignited, burned);
-            foreach (int i in ignited) views[i].Show(sim.State(i), false);
+            foreach (int i in ignited) Lit(i);
             foreach (int i in burned)
             {
                 views[i].Show(sim.State(i), false);
                 views[i].Fall(Vector3.forward, 1f);
                 GameEvents.RaiseTreeLost(positions[i]);
+                GameEvents.Raise(Cue.TreeFell, positions[i]);
             }
             if (burned.Count > 0) GameEvents.RaiseForestChanged(sim.Percent);
-            for (int i = 0; i < views.Length; i++) if (sim.State(i) == TreeState.Burning) views[i].Flicker(Time.time + i);
+            Burning = 0;
+            for (int i = 0; i < views.Length; i++)
+            {
+                if (sim.State(i) != TreeState.Burning) continue;
+                Burning++;
+                views[i].Flicker(Time.time + i);
+            }
         }
 
         public void Damage(int i, in Hit hit)
@@ -111,6 +137,7 @@ namespace MonkeyHammer
             bool fell = sim.Damage(i, hit.Amount);
             views[i].Show(sim.State(i), !fell);
             StartMotion(i, fell, Flat.Direction(Vector3.zero, hit.Direction, Vector3.forward));
+            GameEvents.Raise(fell ? Cue.TreeFell : Cue.TreeHit, positions[i]);
             if (!fell) return;
             GameEvents.RaiseTreeLost(positions[i]);
             GameEvents.RaiseForestChanged(sim.Percent);
@@ -124,6 +151,7 @@ namespace MonkeyHammer
             {
                 views[i].Show(sim.State(i), false);
                 StartMotion(i, false, Vector3.forward);
+                GameEvents.Raise(Cue.TreeRegrown, positions[i]);
             }
             if (regrown.Count > 0) GameEvents.RaiseForestChanged(sim.Percent);
         }
@@ -189,8 +217,10 @@ namespace MonkeyHammer
         // Towers and shells mark their threats in Update; this shows them and starts over.
         void LateUpdate()
         {
+            AnyThreatened = false;
             for (int i = 0; i < views.Length; i++)
             {
+                AnyThreatened |= threatened[i];
                 views[i].ShowThreat(threatened[i]);
                 threatened[i] = false;
             }

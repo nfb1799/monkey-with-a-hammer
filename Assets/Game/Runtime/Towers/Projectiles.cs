@@ -59,6 +59,7 @@ namespace MonkeyHammer
             if (Level.Running)
                 for (int i = live.Count - 1; i >= 0; i--)
                     if (i < live.Count) live[i].Tick(Time.deltaTime);
+            if (Level.Ended) while (live.Count > 0) Release(live[live.Count - 1]);
 
             for (int i = blasts.Count - 1; i >= 0; i--)
             {
@@ -92,6 +93,7 @@ namespace MonkeyHammer
             if (!batted && Flat.Distance(player.transform.position, center) <= attack.blastRadius)
                 player.TakeHit(new Hit(shooter, attack.playerDamage, HitType.Blast, player.transform.position - center, attack.causeText));
 
+            GameEvents.Raise(Cue.Blast, center);
             var ball = balls.Get();
             ball.position = center;
             ball.localScale = Vector3.zero;

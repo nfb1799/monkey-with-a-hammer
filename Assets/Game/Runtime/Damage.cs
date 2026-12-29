@@ -25,7 +25,7 @@ namespace MonkeyHammer
 
     public static class Layers
     {
-        public const int Player = 6, Tower = 7, Tree = 8;
+        public const int Player = 6, Tower = 7, Tree = 8, Debris = 9;
         public const int TowerMask = 1 << Tower, TreeMask = 1 << Tree;
     }
 

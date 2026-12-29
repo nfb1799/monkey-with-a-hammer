@@ -7,6 +7,8 @@ namespace MonkeyHammer
     {
         [Tooltip("Shown when this attack ends the run, as in \"Flattened by a mortar\".")]
         public string causeText = "Hit by something";
+        [Tooltip("Advice shown when this attack ends the run.")]
+        public string tip;
         public int playerDamage = 1;
         public int treeDamage = 1;
         [Tooltip("Damage to towers when the monkey bats it back.")]

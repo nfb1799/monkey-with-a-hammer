@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: NailAttack
   m_EditorClassIdentifier: Game.Runtime::MonkeyHammer.AttackDef
   causeText: Nailed by a turret
+  tip: Turrets can't see you behind trees. You can also bat the nails back.
   playerDamage: 1
   treeDamage: 2
   battedTowerDamage: 1
@@ -23,6 +24,11 @@ MonoBehaviour:
   speed: 13
   maxDistance: 17
   battedSpeed: 20
+  sweepTime: 2
+  sweepAngle: 110
+  flameAngle: 34
+  volleyRing: 6
+  volleyRadius: 5.6
   blastRadius: 0
   flightTime: 1.2
   arcHeight: 0

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: MortarAttack
   m_EditorClassIdentifier: Game.Runtime::MonkeyHammer.AttackDef
   causeText: Flattened by a mortar
+  tip: Keep moving, and get out of the marked circle.
   playerDamage: 1
   treeDamage: 99
   battedTowerDamage: 3
@@ -23,6 +24,11 @@ MonoBehaviour:
   speed: 13
   maxDistance: 14
   battedSpeed: 16
+  sweepTime: 2
+  sweepAngle: 110
+  flameAngle: 34
+  volleyRing: 6
+  volleyRadius: 5.6
   blastRadius: 2.5
   flightTime: 1.2
   arcHeight: 7

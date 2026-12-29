@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a523ef55b67b2164c827d7a13f75c6b5, type: 3}
+  m_Name: Level3
+  m_EditorClassIdentifier: Game.Runtime::MonkeyHammer.LevelDef
+  id: level-3
+  treeHealth: 2
+  loseBelowPercent: 50
+  twoStarsPercent: 60
+  threeStarsPercent: 85
+  burnTime: 5
+  fireSpreadChance: 0.25
+  fireSpreadRadius: 3.5
+  fireSeed: 1
+  treeFallLength: 4.5
+  treeFallWidth: 1.3

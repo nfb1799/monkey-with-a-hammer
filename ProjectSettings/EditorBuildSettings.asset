@@ -9,6 +9,6 @@ EditorBuildSettings:
     path: Assets/Game/Scenes/Bootstrap.unity
     guid: 0cbee2fa8b95389489cf92cb5563cd32
   - enabled: 1
-    path: Assets/Game/Scenes/Toolkit.unity
-    guid: e1f824b9412aae549a22dc60581fbb6e
+    path: Assets/Game/Scenes/Level3.unity
+    guid: c38866848b4c77a42903ea359ccaf1c7
   m_configObjects: {}

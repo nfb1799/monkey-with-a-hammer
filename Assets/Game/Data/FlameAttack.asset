@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: FlameAttack
   m_EditorClassIdentifier: Game.Runtime::MonkeyHammer.AttackDef
   causeText: Toasted by a flamethrower
+  tip: Roll through the flames, and hit it while it rests.
   playerDamage: 1
   treeDamage: 1
   battedTowerDamage: 1

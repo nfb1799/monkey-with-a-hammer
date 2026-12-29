@@ -12,7 +12,7 @@ The full spec is `SPEC.md` on Nik's Desktop, outside this repo. Work one milesto
 2. The forest and the monkey are warm wood with rich greens. Civilization is smooth, flat concrete gray without grain.
 3. Hazard orange means "this can hurt you" and appears on nothing else. Yellow means "this tree is at stake".
 
-The finished sample is the monkey, the nail turret and the trees. Everything else is still plain blocks in the same palette, until M3.
+In final style: everything in level 3 (monkey, trees, nail turret, flamethrower, generator, HQ, workers, props). The mortar, logging mech and repair drone are still plain blocks, and get their final look in M4 with the levels that use them.
 
 | Use | Color |
 |---|---|
@@ -31,12 +31,14 @@ The finished sample is the monkey, the nail turret and the trees. Everything els
 
 ## Layout (`Assets/Game`)
 - `Core/`: plain C# without UnityEngine. `ForestSim` holds the tree and fire rules, `HqShield` the shield.
-- `Runtime/`: `Flow/` (Game, Level, Hud, camera, saves), `Player/`, `Towers/` (everything that can be smashed, and projectiles), `Forest/`, `Data/` (ScriptableObject types), `GameEvents`, `Damage`.
+- `Runtime/`: `Flow/` (Game, Level, Hud, camera, saves), `Player/`, `Towers/` (everything that can be smashed, and projectiles), `Forest/`, `Effects/` (sound, particles, flying parts, workers), `Data/` (ScriptableObject types), `GameEvents`, `Damage`.
 - `Data/`: the tuning assets. Change numbers here.
 - `Scenes/Bootstrap.unity`: the persistent scene with camera, sun, HUD and `Game`, which loads the level scene on top and reloads it on restart. Play always starts here.
 - `Art/`: the toy shader and meshes.
-- `Scenes/Toolkit.unity`: the M2 level, with every defense. It is edited by hand; nothing regenerates it. The walkable areas are `Bounds` on the Level object.
-- `Tests/`: `EditMode` for the forest rules, `PlayMode` for bots that play the real level.
+- `Scenes/Level3.unity`: "Fire control", the first finished level. Levels are edited by hand; nothing regenerates them. On the Level object, `Bounds` are the walkable areas and `Scout Path` is the lane from the HQ to the monkey. The scout camera and the arrow both use it.
+- `Scenes/Toolkit.unity`: the M2 test level with every defense. Not in the build.
+- `Audio/`: every sound comes from `python Tools/make-sounds.py`, so nothing needs a license.
+- `Tests/`: `EditMode` for the forest, shield and star rules, `PlayMode` for bots that play the real level.
 - `Assets/WebGLTemplates/Game`: the web page. `Assets/Settings`: the render pipeline, with one quality level, "Game".
 
 ## Defenses
@@ -55,7 +57,15 @@ The finished sample is the monkey, the nail turret and the trees. Everything els
 - The run is won when the HQ falls. Towers can be left standing.
 - The mech fells a tree every 5 s, not the spec's 4 s. At 4 s slow play lost the forest to it alone.
 
+## Screens and feedback
+- `Game` runs the states: title, scout, play, pause, result. Only the first run has the scout pan; a restart goes straight in. A level stands still until `Level.Go()`.
+- `GameEvents.Raise(Cue, position)` marks a moment. `Data/Feedback.asset` lists its sound, particles, shake and freeze. Add effects there, not in game code.
+- `Coach` shows each hint once, when it becomes useful. The arrow follows the lane when there is a gap in the way.
+- `GameClock` is the only place that sets `Time.timeScale`.
+- Flying parts and workers are only for show and never change the game.
+
 ## Forest rules and tuning
+- **Level 3:** fire spreads 3.5 m at 25% per second, against the spec's 2.5 m at 15%. With the spec's numbers the bots kept over 90% whatever they did. Now they end at 70 to 94% without putting anything out.
 - **Cover:** turrets only aim at the monkey when no standing tree is in the way (or within 3.5 m). Mortars don't need to see him. So the woods hide him but cost trees, and the lane is the other way round. A light green ring means no turret can see him.
 - **Dominoes:** a felled tree falls the way it was hit and takes down the trees it lands on. Trees at stake turn yellow while a tower aims or a shell is in the air.
 - **Fire:** a burning tree is gone after 5 s and may ignite its neighbors. A swing puts it out. It still counts and still gives cover while it burns.
@@ -82,7 +92,7 @@ The finished sample is the monkey, the nail turret and the trees. Everything els
 - Build output stays out of `main`. `gh-pages` must not use Git LFS, because Pages doesn't serve LFS files.
 
 ## Tests
-With the editor closed: `sh Tools/unity.sh test EditMode` and `sh Tools/unity.sh test PlayMode` (about 20 s each). Both can't run at once, because Unity locks the project.
+With the editor closed: `sh Tools/unity.sh test EditMode` and `sh Tools/unity.sh test PlayMode` (about 20 s each). Both can't run at once, because Unity locks the project. To test during a web build, copy the project (with `Library`) before the build starts and test the copy. The careful bot sometimes gets stuck on trees near an edge; that is the bot, not the level.
 
 ## Git
 Plain sentences, no AI attribution.

@@ -12,11 +12,13 @@ namespace MonkeyHammer
 
         [Tooltip("Flat fans, 1 m long, that show the whole sweep and the flame itself.")]
         [SerializeField] Transform sweepArea, flame;
+        [SerializeField] ParticleSystem jet;
 
         Quaternion center;
         float time, nextTick;
         int side = 1;
 
+        public bool Flaming { get; private set; }
         protected override bool TurnsWhileAttacking => false;
 
         public override void Begin(Level level)
@@ -40,6 +42,9 @@ namespace MonkeyHammer
             time = nextTick = 0f;
             side = -side;
             flame.gameObject.SetActive(true);
+            Flaming = true;
+            jet.Play();
+            GameEvents.Raise(Cue.FlameStarted, transform.position);
         }
 
         protected override bool AttackTick(float dt)
@@ -67,6 +72,9 @@ namespace MonkeyHammer
         {
             sweepArea.gameObject.SetActive(false);
             flame.gameObject.SetActive(false);
+            if (!Flaming) return;
+            Flaming = false;
+            jet.Stop();
         }
     }
 }

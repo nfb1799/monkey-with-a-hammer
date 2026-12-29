@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: HqVolley
   m_EditorClassIdentifier: Game.Runtime::MonkeyHammer.AttackDef
   causeText: Shelled by headquarters
+  tip: At half health the HQ fires a volley. Get out of the marked circles.
   playerDamage: 1
   treeDamage: 99
   battedTowerDamage: 3

@@ -149,6 +149,55 @@ namespace MonkeyHammer.EditorTools
             return this;
         }
 
+        /// <summary>A box with sharp edges, for small parts that don't deserve the triangles.</summary>
+        public ToyMesh Slab(Color paint, Vector3 center, Vector3 size)
+        {
+            var h = size * 0.5f;
+            for (int axis = 0; axis < 3; axis++)
+                for (int sign = -1; sign <= 1; sign += 2)
+                {
+                    int u = (axis + 1) % 3, v = (axis + 2) % 3;
+                    if (sign < 0) (u, v) = (v, u);
+                    Vector3 n = Vector3.zero, a = Vector3.zero, b = Vector3.zero;
+                    n[axis] = sign; a[u] = h[u]; b[v] = h[v];
+                    var c = center + n * h[axis];
+                    Quad(Vertex(c - a - b, n, paint, 0), Vertex(c + a - b, n, paint, 0), Vertex(c + a + b, n, paint, 0), Vertex(c - a + b, n, paint, 0));
+                }
+            return this;
+        }
+
+        static readonly Dictionary<char, string> letters = new Dictionary<char, string>
+        {
+            ['C'] = "1111 1000 1000 1000 1111", ['O'] = "1111 1001 1001 1001 1111", ['M'] = "10001 11011 10101 10001 10001", ['I'] = "1 1 1 1 1",
+            ['N'] = "1001 1101 1011 1001 1001", ['G'] = "1111 1000 1011 1001 1111", ['S'] = "1111 1000 1111 0001 1111", ['F'] = "1111 1000 1110 1000 1000",
+            ['E'] = "1111 1000 1110 1000 1111", ['H'] = "1001 1001 1111 1001 1001", ['Q'] = "1111 1001 1001 1011 1111", ['P'] = "1111 1001 1111 1000 1000",
+            ['R'] = "1111 1001 1110 1010 1001", ['A'] = "1111 1001 1111 1001 1001", ['T'] = "111 010 010 010 010", ['L'] = "1000 1000 1000 1000 1111", [' '] = "00 00 00 00 00"
+        };
+
+        /// <summary>Raised block letters, read from the -z side, centered on the current position.</summary>
+        public ToyMesh Text(string text, Color paint, float height, float thick)
+        {
+            float cell = height / 5f, width = -cell;
+            foreach (char c in text) width += (letters[c].IndexOf(' ', 1) + 1) * cell;
+            float x = -width / 2f;
+            foreach (char c in text)
+            {
+                var rows = letters[c].Split(' ');
+                if (c == ' ') { x += 3 * cell; continue; }
+                for (int r = 0; r < 5; r++)
+                    for (int i = 0; i < rows[r].Length; i++)
+                    {
+                        if (rows[r][i] == '0') continue;
+                        int start = i;
+                        while (i + 1 < rows[r].Length && rows[r][i + 1] == '1') i++;
+                        float w = (i - start + 1) * cell;
+                        Slab(paint, new Vector3(x + start * cell + w / 2f, height / 2f - (r + 0.5f) * cell, 0), new Vector3(w, cell, thick));
+                    }
+                x += (rows[0].Length + 1) * cell;
+            }
+            return this;
+        }
+
         /// <summary>A flat fan on the ground, 1 m long, opening toward +z.</summary>
         public ToyMesh Fan(float degrees)
         {
